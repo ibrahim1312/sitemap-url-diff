@@ -12,6 +12,7 @@ def main():
     parser = argparse.ArgumentParser(description='Compare two local XML sitemaps to find URLs added or removed between site releases.')
     parser.add_argument("before", type=Path)
     parser.add_argument("after", type=Path)
+    parser.add_argument("--check", action="store_true", help="Exit 2 when the report contains findings")
     args = parser.parse_args()
     namespace = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
 
@@ -36,6 +37,8 @@ def main():
     report = {"added": sorted(after - before), "removed": sorted(before - after),
               "duplicates_before": before_duplicates, "duplicates_after": after_duplicates}
     print(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True))
+    if args.check and (any(report.values())):
+        raise SystemExit(2)
 
 
 if __name__ == "__main__":
